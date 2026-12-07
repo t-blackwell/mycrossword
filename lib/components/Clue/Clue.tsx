@@ -2,7 +2,7 @@ import * as React from 'react';
 import { getBem } from '~/utils/bem';
 import type { CellFocus, CellPosition, Direction } from '~/types';
 import { useCellsStore, useCluesStore } from '~/stores/stores';
-import { isInPerimeterRect } from '~/utils/general';
+import { scrollIntoViewWithin } from '~/utils/general';
 import { decodeHtmlEntities, sanitize } from '~/utils/html';
 import { VISUALLY_HIDDEN_CLASS } from '~/utils/a11y';
 import './Clue.css';
@@ -57,7 +57,9 @@ function Clue({
     inputRef?.current?.focus({ preventScroll: true });
   };
 
-  // scroll to ensure the clue is visible
+  // scroll to ensure the clue is visible, scrolling only within the clues'
+  // container so the page doesn't jump to the clue, e.g. when the clues are
+  // rendered below a large grid
   React.useEffect(() => {
     if (
       scrollTo &&
@@ -65,18 +67,7 @@ function Clue({
       containerRef !== undefined &&
       containerRef.current !== null
     ) {
-      const rect = ref.current.getBoundingClientRect();
-      const perimeterRect = containerRef.current.getBoundingClientRect();
-      const inView = isInPerimeterRect(rect, perimeterRect);
-
-      // prevent scroll if clue is already in view
-      if (!inView) {
-        ref.current.scrollIntoView({
-          behavior: 'auto',
-          block: 'nearest',
-          inline: 'nearest',
-        });
-      }
+      scrollIntoViewWithin(ref.current, containerRef.current);
     }
   }, [scrollTo, containerRef]);
 
